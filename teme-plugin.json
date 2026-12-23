@@ -1,0 +1,132 @@
+{
+    "manifest": 1,
+    "name": "krafty-sprouts/yenimibo",
+    "code": "yenimibo",
+    "label": "Yenimibo",
+    "description": "Receives the articles you write in Yenimibo, with their category, author, featured image, description and focus keyword, and updates the same article when you send it again.",
+    "version": "0.1.0",
+    "requires": {
+        "teme": "^1.17 || ^2.0"
+    },
+    "plugin": "KraftySprouts\\Yenimibo\\Yenimibo",
+    "workerSafe": true,
+    "author": "Krafty Sprouts Media, LLC",
+    "license": "GPL-2.0-or-later",
+    "homepage": "https://github.com/Krafty-Sprouts-Media-LLC/yenimibo-for-teme",
+    "capabilities": ["content.read", "content.write", "tools"],
+    "contributes": {
+        "searchSection": {
+            "label": "Yenimibo",
+            "description": "What Yenimibo wrote this article for.",
+            "types": ["*"],
+            "position": "after-search",
+            "fields": [
+                {
+                    "key": "focus_keyword",
+                    "type": "text",
+                    "label": "Focus keyword",
+                    "description": "The search phrase the article is written for.",
+                    "maxLength": 200,
+                    "summary": true
+                }
+            ]
+        },
+        "tools": [
+            {
+                "id": "status",
+                "label": "Check the connection",
+                "description": "Says which version of the plugin answers, and the site's name and main language.",
+                "effect": "read",
+                "permission": "content.create",
+                "input": { "type": "object", "properties": {} },
+                "output": {
+                    "type": "object",
+                    "properties": {
+                        "version": { "type": "string" },
+                        "site": { "type": "string" },
+                        "language": { "type": "string" }
+                    },
+                    "required": ["version", "site", "language"]
+                }
+            },
+            {
+                "id": "find-article",
+                "label": "Find an article",
+                "description": "Says whether an article sent before is still there for this person to edit, with its status and address.",
+                "effect": "read",
+                "permission": "content.create",
+                "input": {
+                    "type": "object",
+                    "properties": { "id": { "type": "string", "minLength": 26, "maxLength": 26 } },
+                    "required": ["id"]
+                },
+                "output": {
+                    "type": "object",
+                    "properties": {
+                        "found": { "type": "boolean" },
+                        "status": { "type": "string" },
+                        "url": { "type": "string" }
+                    },
+                    "required": ["found"]
+                }
+            },
+            {
+                "id": "save-article",
+                "label": "Save an article",
+                "description": "Adds an article, or updates one sent before, as a draft, in review or published.",
+                "effect": "write",
+                "permission": "content.create",
+                "input": {
+                    "type": "object",
+                    "properties": {
+                        "id": { "type": "string", "minLength": 26, "maxLength": 26, "description": "The article to update. Left out, a new one is added." },
+                        "type": { "type": "string", "minLength": 1, "maxLength": 32, "description": "A new article's content type; post when left out." },
+                        "title": { "type": "string", "minLength": 1, "maxLength": 500 },
+                        "html": { "type": "string", "minLength": 1, "maxLength": 2000000 },
+                        "slug": { "type": "string", "minLength": 1, "maxLength": 200 },
+                        "description": { "type": "string", "maxLength": 320 },
+                        "focus_keyword": { "type": "string", "maxLength": 200 },
+                        "categories": { "type": "array", "maxItems": 20, "items": { "type": "string", "minLength": 1, "maxLength": 200 }, "description": "Category slugs." },
+                        "tags": { "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 1, "maxLength": 200 }, "description": "Tag slugs or names." },
+                        "author": { "type": "string", "minLength": 1, "maxLength": 19, "description": "The account to credit." },
+                        "featured_media": { "type": "string", "minLength": 26, "maxLength": 26 },
+                        "language": { "type": "string", "minLength": 2, "maxLength": 35, "description": "A new article's language, as the site names it; the site's main language when left out." },
+                        "translation_of": { "type": "string", "minLength": 26, "maxLength": 26, "description": "An article in another language that a new one is a version of." },
+                        "status": { "enum": ["draft", "review", "published"], "description": "draft when left out. An update never takes a published article off the site." }
+                    },
+                    "required": ["title", "html"]
+                },
+                "output": {
+                    "type": "object",
+                    "properties": {
+                        "id": { "type": "string" },
+                        "created": { "type": "boolean" },
+                        "status": { "type": "string" },
+                        "waiting": { "type": "boolean", "description": "Whether the site still shows an earlier version until someone publishes this one." },
+                        "url": { "type": "string" },
+                        "edit_url": { "type": "string" },
+                        "notes": { "type": "array", "items": { "type": "string", "maxLength": 500 }, "maxItems": 10 }
+                    },
+                    "required": ["id", "created", "status", "waiting", "edit_url", "notes"]
+                }
+            },
+            {
+                "id": "link-translations",
+                "label": "Link language versions",
+                "description": "Links articles that are the same article in different languages.",
+                "effect": "write",
+                "permission": "content.create",
+                "input": {
+                    "type": "object",
+                    "properties": { "ids": { "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 26, "maxLength": 26 } } },
+                    "required": ["ids"]
+                },
+                "output": {
+                    "type": "object",
+                    "properties": { "linked": { "type": "integer", "minimum": 0 } },
+                    "required": ["linked"]
+                }
+            }
+        ]
+    }
+}
