@@ -189,7 +189,7 @@ final readonly class SaveArticle implements PreviewsChanges, ToolHandler
         try {
             return $this->reader->draft((string) $call->input['id'], $call->personId);
         } catch (ReadRefused) {
-            throw new ToolRefused('The article sent before is no longer there, or this key’s person may not edit it.');
+            throw new ToolRefused('The article sent before is no longer there, or this token’s person may not edit it.');
         }
     }
 

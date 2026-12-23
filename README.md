@@ -14,16 +14,16 @@ It keeps no data of its own beyond that field, and it never contacts another ser
 ## Set it up
 
 1. Install and enable **Yenimibo** under **Plugins**.
-2. Under **Settings › Management API**, turn the API on and create a key. Choose the person articles are sent as: Yenimibo can do only what that person may do.
-3. Give the key **Read the site**, **Upload media** and **Run plugin tools**.
-4. In Yenimibo, open **Sites**, choose **Teme**, and enter your site's address and the key.
+2. Under **Settings › Management API**, turn the API on and create a token. Choose the person articles are sent as: Yenimibo can do only what that person may do.
+3. Give the token **Read the site**, **Upload media** and **Run plugin tools**.
+4. In Yenimibo, open **Sites**, choose **Teme**, and enter your site's address and the token.
 
 ## What it asks for
 
 | Permission | Why |
 |---|---|
 | Read posts and pages, drafts included | To find the article sent before, so it can be updated |
-| Create and change content | To add and update articles, for the key's person |
+| Create and change content | To add and update articles, for the token's person |
 | Offer tools | The four tools Yenimibo calls: check the connection, find an article, save an article, link language versions |
 
 ## Not yet
