@@ -9,11 +9,12 @@
         }
     ],
     "support": {
-        "issues": "https://github.com/Krafty-Sprouts-Media-LLC/yenimibo-for-teme/issues"
+        "issues": "https://github.com/Krafty-Sprouts-Media-LLC/yenimibo-for-teme/issues",
+        "docs": "https://github.com/Krafty-Sprouts-Media-LLC/yenimibo-for-teme#readme"
     },
     "require": {
         "php": "^8.4",
-        "teme/contracts": "^1.17"
+        "teme/contracts": "^1.30"
     },
     "autoload": {
         "psr-4": {

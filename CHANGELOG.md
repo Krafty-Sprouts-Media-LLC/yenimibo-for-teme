@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.0 - 28/12/2026
+
+First public release.
+
+### Added
+
+- Sending an article again changes its category and leaves its tags.
+- An article sent before can be put in review.
+- Articles only signed-in people may read.
+- Teme SEO's target keyword is set when the article has none.
+
+### Changed
+
+- Needs Teme 2.8 or later.
+- A new article arrives in one revision.
+
 ## 0.1.0 - 23/12/2026
 
-- First version: check the connection, find an article, add or update an article, and link its language versions.
+- First version: check the connection, find an article, add or update an article, and link its language versions. Never released.

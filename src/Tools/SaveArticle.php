@@ -21,7 +21,7 @@ use Teme\Contracts\Content\ItemSnapshot;
 use Teme\Contracts\Content\NewItem;
 use Teme\Contracts\Content\ReadRefused;
 use Teme\Contracts\Content\WriteRefused;
-use Teme\Contracts\Media\MediaRef;
+use Teme\Contracts\Plugins\PluginActions;
 use Teme\Contracts\Site\SiteInfo;
 use Teme\Contracts\Tools\PreviewsChanges;
 use Teme\Contracts\Tools\ToolCall;
@@ -48,6 +48,7 @@ final readonly class SaveArticle implements PreviewsChanges, ToolHandler
         private ContentWriter $writer,
         private HtmlToDocument $html,
         private SiteInfo $site,
+        private PluginActions $actions,
     ) {}
 
     /**
@@ -73,6 +74,7 @@ final readonly class SaveArticle implements PreviewsChanges, ToolHandler
         $notes = [];
         $created = ! isset($call->input['id']);
         $item = $created ? $this->create($call, $notes) : $this->update($call, $notes);
+        $this->targetKeyword($item, $call);
 
         if (($call->input['status'] ?? 'draft') === 'published') {
             $item = $this->writer->publish($item, $call->personId);
@@ -87,35 +89,50 @@ final readonly class SaveArticle implements PreviewsChanges, ToolHandler
             'status' => $item->status,
             'waiting' => $waiting,
             ...($item->url === null ? [] : ['url' => $item->url]),
-            // To replace once Teme answers an item's edit address (temecms/teme#1302).
-            'edit_url' => $this->site->address().'/admin/content/'.$item->id.'/edit',
+            'edit_url' => $this->site->editAddress($item->id),
             'notes' => $notes,
         ]);
     }
 
     /**
+     * An address already taken is no reason to lose the article: it keeps
+     * the one Teme makes from its title, and the notes say so.
+     *
      * @param  list<string>  $notes
      */
     private function create(ToolCall $call, array &$notes): ItemRef
     {
         $input = $call->input;
+        $slug = $input['slug'] ?? null;
+        $body = $this->html->convert($input['html']);
 
-        $item = $this->writer->create(new NewItem(
+        $create = fn (?string $slug): ItemRef => $this->writer->create(new NewItem(
             type: $input['type'] ?? 'post',
             title: $input['title'],
-            body: $this->html->convert($input['html']),
+            body: $body,
             fields: self::fields($input),
             terms: self::terms($input),
-            featuredImage: self::image($input),
+            featuredImage: $input['featured_media'] ?? null,
             language: $input['language'] ?? null,
+            slug: $slug,
             translationOf: $input['translation_of'] ?? null,
             credits: isset($input['author']) ? [$input['author']] : [],
             intoReview: ($input['status'] ?? 'draft') === 'review',
+            own: self::own($input) ?? [],
+            private: $input['private'] ?? false,
         ), $call->personId);
 
-        $item = $this->keyword($item, $call);
+        try {
+            return $create($slug);
+        } catch (WriteRefused $refused) {
+            if ($slug === null || $refused->key !== 'slug') {
+                throw $refused;
+            }
 
-        return isset($input['slug']) ? $this->slug($item, $input['slug'], $call->personId, $notes) : $item;
+            $notes[] = self::addressNote($slug, $refused);
+
+            return $create(null);
+        }
     }
 
     /**
@@ -125,60 +142,54 @@ final readonly class SaveArticle implements PreviewsChanges, ToolHandler
     {
         $input = $call->input;
         $now = $this->existing($call);
-        $fields = self::fields($input);
+        $slug = isset($input['slug']) && $input['slug'] !== $now->slug ? $input['slug'] : null;
+        $body = $this->html->convert($input['html']);
 
-        $item = $this->writer->change($now->item, new ItemChanges(
+        $change = fn (?string $slug): ItemRef => $this->writer->change($now->item, new ItemChanges(
             title: $input['title'],
-            body: $this->html->convert($input['html']),
-            fields: $fields === [] ? null : $fields,
-            featuredImage: self::image($input),
+            body: $body,
+            fields: self::fields($input) ?: null,
+            terms: self::terms($input) ?: null,
+            featuredImage: $input['featured_media'] ?? null,
+            slug: $slug,
             credits: isset($input['author']) ? [$input['author']] : null,
-            own: isset($input['focus_keyword']) ? ['focus_keyword' => $input['focus_keyword']] : null,
+            own: self::own($input),
+            private: $input['private'] ?? null,
         ), $call->personId);
 
-        // Coming soon: changing an update's categories and tags. Teme removes the terms of every
-        // other taxonomy when one is given (temecms/teme#1305); pass self::terms($input) once it doesn't.
-        if (self::terms($input) !== []) {
-            $notes[] = 'The categories and tags were left as they are: they can’t be changed on an update yet.';
+        try {
+            $item = $change($slug);
+        } catch (WriteRefused $refused) {
+            if ($slug === null || $refused->key !== 'slug') {
+                throw $refused;
+            }
+
+            $notes[] = self::addressNote($slug, $refused);
+            $item = $change(null);
         }
 
-        // Coming soon: putting an existing article in review (temecms/teme#1299).
-        if (($input['status'] ?? 'draft') === 'review' && $item->status === 'draft') {
-            $notes[] = 'The article was updated as a draft: it was not put in review.';
-        }
-
-        return isset($input['slug']) && $input['slug'] !== $now->slug
-            ? $this->slug($item, $input['slug'], $call->personId, $notes)
+        return ($input['status'] ?? 'draft') === 'review' && in_array($item->status, ['draft', 'published'], true)
+            ? $this->writer->submitForReview($item, $call->personId)
             : $item;
     }
 
     /**
-     * The plugin's own field can't be given with a new item, only with a change.
+     * Gives Teme SEO the keyword as the item's target keyword. It refuses
+     * when it isn't there, or when the item has one: someone chose it.
+     * Neither is worth a note, since the article keeps its own.
      */
-    private function keyword(ItemRef $item, ToolCall $call): ItemRef
+    private function targetKeyword(ItemRef $item, ToolCall $call): void
     {
         $keyword = trim((string) ($call->input['focus_keyword'] ?? ''));
 
-        return $keyword === ''
-            ? $item
-            : $this->writer->change($item, new ItemChanges(own: ['focus_keyword' => $keyword]), $call->personId);
+        if ($keyword !== '') {
+            $this->actions->ask('seo', 'set-keyword', ['itemId' => $item->id, 'keyword' => $keyword], $call->personId);
+        }
     }
 
-    /**
-     * Sets the address asked for, or keeps the one Teme made and says so:
-     * an address already taken is no reason to lose the article.
-     *
-     * @param  list<string>  $notes
-     */
-    private function slug(ItemRef $item, string $slug, string $personId, array &$notes): ItemRef
+    private static function addressNote(string $slug, WriteRefused $refused): string
     {
-        try {
-            return $this->writer->change($item, new ItemChanges(slug: $slug), $personId);
-        } catch (WriteRefused $refused) {
-            $notes[] = mb_strimwidth('The address “'.$slug.'” was not used: '.$refused->getMessage(), 0, 500, '…');
-
-            return $item;
-        }
+        return mb_strimwidth('The address “'.$slug.'” was not used: '.$refused->getMessage(), 0, 500, '…');
     }
 
     /**
@@ -217,15 +228,12 @@ final readonly class SaveArticle implements PreviewsChanges, ToolHandler
     }
 
     /**
-     * To replace once a plugin can set an image by its ID (temecms/teme#1301): Teme reads only
-     * the ID here, and checks the media item exists.
-     *
      * @param  array<string, mixed>  $input
+     *
+     * @return array<string, string>|null
      */
-    private static function image(array $input): ?MediaRef
+    private static function own(array $input): ?array
     {
-        return isset($input['featured_media'])
-            ? new MediaRef($input['featured_media'], 'image', '', '', '', 0, null, null)
-            : null;
+        return isset($input['focus_keyword']) ? ['focus_keyword' => $input['focus_keyword']] : null;
     }
 }

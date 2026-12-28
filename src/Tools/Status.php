@@ -24,9 +24,6 @@ final readonly class Status implements ToolHandler
 
     public function run(ToolCall $call): ToolResult
     {
-        // Coming soon: `languages`, every language of the site. Teme has no
-        // contract that lists them yet (temecms/teme#1214); add it here and
-        // to the manifest's output once SiteInfo does.
         return new ToolResult('Yenimibo is connected.', [
             'version' => Yenimibo::VERSION,
             'site' => $this->site->name(),

@@ -4,16 +4,19 @@
     "code": "yenimibo",
     "label": "Yenimibo",
     "description": "Receives the articles you write in Yenimibo, with their category, author, featured image, description and focus keyword, and updates the same article when you send it again.",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "requires": {
-        "teme": "^1.17 || ^2.0"
+        "teme": "^1.30"
     },
+    "worksWith": { "teme/seo": "^1.3" },
     "plugin": "KraftySprouts\\Yenimibo\\Yenimibo",
+    "icon": "art/icon.png",
     "workerSafe": true,
     "author": "Krafty Sprouts Media, LLC",
     "license": "GPL-2.0-or-later",
     "homepage": "https://github.com/Krafty-Sprouts-Media-LLC/yenimibo-for-teme",
-    "capabilities": ["content.read", "content.write", "tools"],
+    "capabilities": ["content.read", "content.write", "plugins.ask", "tools"],
+    "asks": { "seo": ["set-keyword"] },
     "contributes": {
         "searchSection": {
             "label": "Yenimibo",
@@ -86,13 +89,14 @@
                         "slug": { "type": "string", "minLength": 1, "maxLength": 200 },
                         "description": { "type": "string", "maxLength": 320 },
                         "focus_keyword": { "type": "string", "maxLength": 200 },
-                        "categories": { "type": "array", "maxItems": 20, "items": { "type": "string", "minLength": 1, "maxLength": 200 }, "description": "Category slugs." },
-                        "tags": { "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 1, "maxLength": 200 }, "description": "Tag slugs or names." },
+                        "categories": { "type": "array", "maxItems": 20, "items": { "type": "string", "minLength": 1, "maxLength": 200 }, "description": "Category slugs. An update that leaves them out leaves them as they are." },
+                        "tags": { "type": "array", "maxItems": 50, "items": { "type": "string", "minLength": 1, "maxLength": 200 }, "description": "Tag slugs or names. An update that leaves them out leaves them as they are." },
                         "author": { "type": "string", "minLength": 1, "maxLength": 19, "description": "The account to credit." },
                         "featured_media": { "type": "string", "minLength": 26, "maxLength": 26 },
                         "language": { "type": "string", "minLength": 2, "maxLength": 35, "description": "A new article's language, as the site names it; the site's main language when left out." },
                         "translation_of": { "type": "string", "minLength": 26, "maxLength": 26, "description": "An article in another language that a new one is a version of." },
-                        "status": { "enum": ["draft", "review", "published"], "description": "draft when left out. An update never takes a published article off the site." }
+                        "status": { "enum": ["draft", "review", "published"], "description": "draft when left out. An update never takes a published article off the site." },
+                        "private": { "type": "boolean", "description": "Whether only people signed in who may read it see it. Left out, a new article is public and an update leaves it as it is." }
                     },
                     "required": ["title", "html"]
                 },
