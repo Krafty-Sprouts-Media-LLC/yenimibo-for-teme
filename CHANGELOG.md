@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 - 28/12/2026
+
+### Removed
+
+- The **Yenimibo** tab in Search and social. It repeated Teme SEO's target keyword, and changing it there changed nothing else. The keyword still goes to Teme SEO.
+
 ## 0.2.0 - 28/12/2026
 
 First public release.

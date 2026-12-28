@@ -7,9 +7,9 @@ Receives the articles you write in [Yenimibo](https://yenimibo.com) and keeps th
 - Adds an article with its title, address, category, author, featured image, description, focus keyword and language: as a draft, in review, published, or published for signed-in people only. Teme turns it into its own blocks.
 - Updates the same article when you send it again. A published article stays live: sent as a draft, the changes wait until someone publishes them.
 - Links the language versions of one article.
-- Keeps the focus keyword on a **Yenimibo** tab in Search and social, where you can change it. With Teme SEO on, an article with no target keyword gets it there too. A target keyword it already has is never replaced.
+- Gives Teme SEO the focus keyword as the article's target keyword, where that plugin is on. A target keyword the article already has is never replaced. Without Teme SEO the keyword stays in Yenimibo.
 
-It keeps no data of its own beyond that field, and it never contacts another service: Yenimibo calls your site, not the other way round.
+It keeps no data of its own, and it never contacts another service: Yenimibo calls your site, not the other way round.
 
 ## Set it up
 

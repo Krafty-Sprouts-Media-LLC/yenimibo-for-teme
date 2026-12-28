@@ -61,7 +61,7 @@ it('says it is connected', function (): void {
         ->and($this->yenimibo->tool('status')->output['version'])->toBe($manifest['version']);
 });
 
-it('adds an article with its blocks, address, category, author, image, description and keyword, in one revision', function (): void {
+it('adds an article with its blocks, address, category, author, image and description, in one revision', function (): void {
     $this->publish('Holds a picture', options: ['image' => true]);
     $image = (string) DB::table('media')->value('id');
     $author = $this->person('author');
@@ -85,7 +85,7 @@ it('adds an article with its blocks, address, category, author, image, descripti
         ->and($working['title'])->toBe('Ferry guide')
         ->and(array_column($working['document']['content'], 'type'))->toBe(['heading', 'paragraph', 'bulletList', 'table'])
         ->and($working['terms'])->toBe(['travel'])
-        ->and($fields)->toContain('When the ferries leave.')->toContain('"focus_keyword":"ferry times"')->toContain($image)
+        ->and($fields)->toContain('When the ferries leave.')->toContain($image)->not->toContain('ferry times')
         ->and(json_encode($working['document'], JSON_UNESCAPED_SLASHES))->toContain('https://example.com/times')
         ->and(DB::table('content_bylines')->join('people', 'people.id', '=', 'person_id')->where('content_id', $saved['id'])->value('people.user_id'))->toEqual($author->id)
         ->and(($this->revisions)($saved['id']))->toBe(1);

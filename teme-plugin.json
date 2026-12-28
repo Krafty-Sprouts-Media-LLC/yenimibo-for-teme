@@ -4,7 +4,7 @@
     "code": "yenimibo",
     "label": "Yenimibo",
     "description": "Receives the articles you write in Yenimibo, with their category, author, featured image, description and focus keyword, and updates the same article when you send it again.",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "requires": {
         "teme": "^1.30"
     },
@@ -18,22 +18,6 @@
     "capabilities": ["content.read", "content.write", "plugins.ask", "tools"],
     "asks": { "seo": ["set-keyword"] },
     "contributes": {
-        "searchSection": {
-            "label": "Yenimibo",
-            "description": "What Yenimibo wrote this article for.",
-            "types": ["*"],
-            "position": "after-search",
-            "fields": [
-                {
-                    "key": "focus_keyword",
-                    "type": "text",
-                    "label": "Focus keyword",
-                    "description": "The search phrase the article is written for.",
-                    "maxLength": 200,
-                    "summary": true
-                }
-            ]
-        },
         "tools": [
             {
                 "id": "status",

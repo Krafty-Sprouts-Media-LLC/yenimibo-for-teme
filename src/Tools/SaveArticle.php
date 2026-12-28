@@ -118,7 +118,6 @@ final readonly class SaveArticle implements PreviewsChanges, ToolHandler
             translationOf: $input['translation_of'] ?? null,
             credits: isset($input['author']) ? [$input['author']] : [],
             intoReview: ($input['status'] ?? 'draft') === 'review',
-            own: self::own($input) ?? [],
             private: $input['private'] ?? false,
         ), $call->personId);
 
@@ -153,7 +152,6 @@ final readonly class SaveArticle implements PreviewsChanges, ToolHandler
             featuredImage: $input['featured_media'] ?? null,
             slug: $slug,
             credits: isset($input['author']) ? [$input['author']] : null,
-            own: self::own($input),
             private: $input['private'] ?? null,
         ), $call->personId);
 
@@ -176,7 +174,7 @@ final readonly class SaveArticle implements PreviewsChanges, ToolHandler
     /**
      * Gives Teme SEO the keyword as the item's target keyword. It refuses
      * when it isn't there, or when the item has one: someone chose it.
-     * Neither is worth a note, since the article keeps its own.
+     * Neither is worth a note: Yenimibo holds the keyword itself.
      */
     private function targetKeyword(ItemRef $item, ToolCall $call): void
     {
@@ -225,15 +223,5 @@ final readonly class SaveArticle implements PreviewsChanges, ToolHandler
             ...(isset($input['categories']) ? [self::CATEGORY => $input['categories']] : []),
             ...(isset($input['tags']) ? [self::TAG => $input['tags']] : []),
         ];
-    }
-
-    /**
-     * @param  array<string, mixed>  $input
-     *
-     * @return array<string, string>|null
-     */
-    private static function own(array $input): ?array
-    {
-        return isset($input['focus_keyword']) ? ['focus_keyword' => $input['focus_keyword']] : null;
     }
 }
