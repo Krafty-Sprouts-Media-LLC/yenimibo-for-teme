@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 - 01/01/2027
+
+### Changed
+
+- Ready for Teme 5. It works on earlier versions as before.
+- The update asks for one more permission: to add categories and tags. An article you send with a tag your site doesn't have yet adds it, as before; Teme 5 asks you about that.
+
 ## 0.3.0 - 28/12/2026
 
 ### Removed

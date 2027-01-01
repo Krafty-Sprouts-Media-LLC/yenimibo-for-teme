@@ -26,6 +26,7 @@ Your site must be reachable on the public internet.
 |---|---|
 | Read posts and pages, drafts included | To find the article sent before, so it can be updated |
 | Create and change content | To add and update articles, for the token's person |
+| Add categories and tags | To add a category or tag an article names and your site doesn't have yet, where the token's person may |
 | Ask Teme SEO to act | To set an article's target keyword, where Teme SEO is on. The plugin works without it |
 | Offer tools | The four tools Yenimibo calls: check the connection, find an article, save an article, link language versions |
 

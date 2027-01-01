@@ -35,7 +35,7 @@ use Teme\Contracts\Tools\HasTools;
  */
 final readonly class Yenimibo implements HasTools, Plugin
 {
-    public const string VERSION = '0.3.0';
+    public const string VERSION = '0.4.0';
 
     public function __construct(
         private ContentReader $reader,
