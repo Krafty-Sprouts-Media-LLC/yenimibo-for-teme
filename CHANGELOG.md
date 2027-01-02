@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 - Unreleased
+
+**After updating, open Plugins and agree to the update.** It asks for one new thing: to ask Telema to act. Articles can't be sent until someone agrees.
+
+### Added
+
+- Telema's plugin is told which keyword an article was written for (#4). The article is linked to it even when its headline and address don't contain the keyword. This needs Telema for Teme 1.6; without it, nothing changes.
+
 ## 0.4.0 - 01/01/2027
 
 ### Changed

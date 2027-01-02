@@ -28,14 +28,14 @@ use Teme\Contracts\Tools\HasTools;
 /**
  * Yenimibo calls these tools through Teme's management API. The key it
  * uses acts as one person of the site, so nothing here can do more than
- * that person may. The plugin keeps nothing, and the only thing it asks
- * for is Teme SEO's target keyword, where that plugin is there.
+ * that person may. The plugin keeps nothing. It gives an article's keyword
+ * to Teme SEO and to Telema, where those plugins are there.
  *
  * @since 0.1.0
  */
 final readonly class Yenimibo implements HasTools, Plugin
 {
-    public const string VERSION = '0.4.0';
+    public const string VERSION = '0.5.0';
 
     public function __construct(
         private ContentReader $reader,

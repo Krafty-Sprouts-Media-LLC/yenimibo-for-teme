@@ -8,6 +8,7 @@ Receives the articles you write in [Yenimibo](https://yenimibo.com) and keeps th
 - Updates the same article when you send it again. A published article stays live: sent as a draft, the changes wait until someone publishes them.
 - Links the language versions of one article.
 - Gives Teme SEO the focus keyword as the article's target keyword, where that plugin is on. A target keyword the article already has is never replaced. Without Teme SEO the keyword stays in Yenimibo.
+- Tells Telema which keyword the article was written for, where that plugin is on. The article is linked to it, whatever its headline and address say.
 
 It keeps no data of its own, and it never contacts another service: Yenimibo calls your site, not the other way round.
 
@@ -28,6 +29,7 @@ Your site must be reachable on the public internet.
 | Create and change content | To add and update articles, for the token's person |
 | Add categories and tags | To add a category or tag an article names and your site doesn't have yet, where the token's person may |
 | Ask Teme SEO to act | To set an article's target keyword, where Teme SEO is on. The plugin works without it |
+| Ask Telema to act | To link an article to its keyword, where Telema is on. The plugin works without it |
 | Offer tools | The four tools Yenimibo calls: check the connection, find an article, save an article, link language versions |
 
 ## Requirements

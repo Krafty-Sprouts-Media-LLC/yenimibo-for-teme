@@ -43,6 +43,9 @@ final readonly class SaveArticle implements PreviewsChanges, ToolHandler
 
     private const string TAG = 'tag';
 
+    /** The plugins that offer `set-keyword`, by their codes. */
+    private const array TAKES_KEYWORD = ['seo', 'telema'];
+
     public function __construct(
         private ContentReader $reader,
         private ContentWriter $writer,
@@ -172,16 +175,21 @@ final readonly class SaveArticle implements PreviewsChanges, ToolHandler
     }
 
     /**
-     * Gives Teme SEO the keyword as the item's target keyword. It refuses
-     * when it isn't there, or when the item has one: someone chose it.
-     * Neither is worth a note: Yenimibo holds the keyword itself.
+     * Gives the keyword to the plugins that have a use for it: Teme SEO, as
+     * the item's target keyword, and Telema, which links the article to it
+     * whatever its title and address say. Each refuses when it isn't there,
+     * and Teme SEO when the item has one: someone chose it. None is worth a
+     * note: Yenimibo holds the keyword itself.
      */
     private function targetKeyword(ItemRef $item, ToolCall $call): void
     {
         $keyword = trim((string) ($call->input['focus_keyword'] ?? ''));
 
-        if ($keyword !== '') {
-            $this->actions->ask('seo', 'set-keyword', ['itemId' => $item->id, 'keyword' => $keyword], $call->personId);
+        if ($keyword === '') {
+            return;
+        }
+        foreach (self::TAKES_KEYWORD as $plugin) {
+            $this->actions->ask($plugin, 'set-keyword', ['itemId' => $item->id, 'keyword' => $keyword], $call->personId);
         }
     }
 

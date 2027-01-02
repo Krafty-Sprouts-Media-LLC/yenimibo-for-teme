@@ -180,6 +180,26 @@ it('gives Teme SEO the target keyword, and never replaces one the article has', 
     expect($target())->toBe('ferry times')->and($again['notes'])->toBe([]);
 });
 
+it('tells Telema which keyword an article is for, whatever its headline and address say', function (): void {
+    $folder = base_path('plugins/telema');
+    require_once $folder.'/tests/Support/FakeTelema.php';
+    $telema = new ('KraftySprouts\\Telema\\Tests\\Support\\FakeTelema');
+    $this->outbound();
+    $this->plugin($folder)->enable()->changeSettings([
+        'telema_url' => 'https://'.$telema::HOST,
+        'project_id' => 'prj_1',
+        'secret' => $telema::SECRET,
+    ], agreeHosts: true);
+    $telema->keyword('k1', 'ferry times');
+
+    $saved = ($this->save)(['title' => 'The Last Boat Leaves Before Sunset', 'slug' => 'last-boat-before-sunset', 'focus_keyword' => 'Ferry times']);
+    expect($telema->links)->toBe([$saved['id'] => 'k1'])->and($saved['notes'])->toBe([]);
+
+    $live = ($this->save)(['title' => 'The Last Boat, Again', 'slug' => 'last-boat-again', 'focus_keyword' => 'ferry times', 'status' => 'published']);
+    expect($telema->links)->toBe([$saved['id'] => 'k1', $live['id'] => 'k1'])
+        ->and($telema->keywords['k1']['status'])->toBe('published');
+})->skip(fn (): bool => ! is_file(base_path('plugins/telema/teme-plugin.json')), 'Telema for Teme isn’t in this copy of Teme.');
+
 it('says whether an article sent before is still there', function (): void {
     $saved = ($this->save)();
     $find = fn (string $id): array => $this->yenimibo->tool('find-article', ['id' => $id], as: $this->editor)->output;
