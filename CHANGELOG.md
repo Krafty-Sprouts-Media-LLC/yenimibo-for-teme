@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 - Unreleased
+## 0.5.0 - 02/01/2027
 
 **After updating, open Plugins and agree to the update.** It asks for one new thing: to ask Telema to act. Articles can't be sent until someone agrees.
 
